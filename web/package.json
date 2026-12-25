@@ -1,0 +1,22 @@
+{
+  "name": "alpha-bot-historia",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Recta historica zoomable del proyecto Alpha Bot",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 3000",
+    "hilo": "node verificar-hilo.mjs",
+    "layout": "node verificar-layout.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "react-dom": "^18.3.1",
+    "vite": "^6.0.7"
+  }
+}

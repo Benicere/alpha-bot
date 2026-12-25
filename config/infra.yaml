@@ -1,0 +1,69 @@
+# Configuración de infraestructura, exchange, fees y otros parámetros del entorno.
+# Estos valores raramente cambian; si cambian, suele ser por algo del exchange (Binance baja fees, etc.).
+
+exchange:
+  name: binance
+  futures: true             # Perpetual futures USDT-M (sin leverage — operamos 1x)
+
+# Comisiones reales de Binance Futures USDT-M Perpetuos VIP 0 sin descuento BNB.
+# Verificado 28/05/2026 contra binance.com/en/fee/futureFee + tradersunion + bitdegree.
+# Slippage es asuncion de modelo (no es fee de Binance, es perdida estimada por ejecucion).
+fees:
+  maker_pct: 0.02
+  taker_pct: 0.05          # corregido 28/05/2026 (antes estaba 0.04 por error)
+  slippage_pct: 0.02
+  spot_taker_pct: 0.10     # taker spot Binance VIP0 (la pata spot del carry; verificado 13/06/2026)
+
+# Recolección de datos: cada cuánto y cuánto historial mantenemos.
+data:
+  funding_backfill_days: 90       # Días de historial de funding al iniciar/restaurar
+  oi_interval_seconds: 300        # Snapshot de open interest cada 5 minutos
+  candle_timeframe: "1h"          # Timeframe de velas para contexto
+  min_daily_volume_usd: 20000000  # Filtro de liquidez (usado por discovery y filtros runtime)
+
+database:
+  host: localhost
+  port: 5432
+  name: alpha_bot
+  user: postgres
+  # Password viene de POSTGRES_PASSWORD en .env (nunca hardcodear)
+
+telegram:
+  enabled: true                   # bot_token y chat_id vienen de .env
+
+# API de DeepSeek (trader DeepSeek, EXP-04). La clave viene de DEEPSEEK_API_KEY
+# en .env. Precios de deepseek-flash en HORA PICO, por millón de tokens; fuera de
+# pico (casi siempre: la decisión es a las 16:30 de Nueva York) cobran la mitad.
+# Fuente: api-docs.deepseek.com/quick_start/pricing, leído el 02/11/2026.
+# Solo sirven para el tope de gasto: lo que se cobra de verdad lo dice el saldo.
+deepseek:
+  precios:
+    entrada_cache: 0.006          # tokens de entrada que ya estaban en caché
+    entrada: 0.30                 # tokens de entrada nuevos
+    salida: 1.20                  # tokens de salida (el razonamiento incluido)
+    busqueda_por_mil: 0.75        # API de Search, por cada mil búsquedas
+    lectura_por_mil: 0.75         # API de Fetch, por cada mil páginas leídas
+  # Debajo de este saldo (US$) las herramientas que usan la cuenta del experimento
+  # (el chat de la maqueta y el revisor de condiciones) no gastan nada: la plata es
+  # primero para las carteras. Un solo número para las dos (revisión 01/12/2026).
+  piso_saldo_usd: 5.0
+
+# Otros módulos de señales (deshabilitados hoy, parámetros conservados por si se reactivan).
+# enabled: false refleja la realidad — el signal_loop solo consume funding_rate;
+# estos flags decían true sin que nada los leyera en vivo (config que mentía).
+signals_optional:
+  open_interest:
+    enabled: false
+    divergence_threshold: 0.05
+    lookback_hours: 6
+  liquidations:
+    enabled: false
+    cascade_threshold_usd: 500000
+    cascade_window_minutes: 5
+
+# Modelo de ML (deshabilitado actualmente — Fase 3 del roadmap, no Fase 4).
+ml:
+  enabled: false
+  model: lightgbm
+  retrain_days: 30
+  min_trades_for_training: 100

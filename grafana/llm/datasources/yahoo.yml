@@ -1,0 +1,32 @@
+apiVersion: 1
+
+# Yahoo Finance para el tablero "Precios" (dashboards/precios.json), con el plugin
+# Infinity. No tiene que ver con el bot: Grafana le pide los precios a Yahoo desde la
+# PC, no pasa por el VPS ni por la base. Es la misma API de gráficos que usa
+# src/llm_trader/mercado.py para los ETFs, sin clave.
+#
+# - allowedHosts: esta fuente de datos solo puede pedirle cosas a Yahoo. El símbolo lo
+#   escribe quien mira el tablero y va dentro de la dirección; con esto, ningún texto
+#   la manda a otro sitio.
+# - User-Agent de navegador: sin él Yahoo contesta 429 (lo mismo que en mercado.py).
+#   No es un secreto; va en secureJsonData porque así lo pide Grafana para los
+#   encabezados.
+
+deleteDatasources:
+  - name: Yahoo Finance
+    orgId: 1
+
+datasources:
+  - name: Yahoo Finance
+    uid: yahoo-finanzas
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    isDefault: false
+    editable: false
+    jsonData:
+      allowedHosts:
+        - https://query1.finance.yahoo.com/
+      httpHeaderName1: User-Agent
+      timeoutInSeconds: 30
+    secureJsonData:
+      httpHeaderValue1: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko)"

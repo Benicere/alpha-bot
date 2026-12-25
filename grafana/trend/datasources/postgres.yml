@@ -1,0 +1,24 @@
+apiVersion: 1
+
+deleteDatasources:
+  - name: Alpha Bot PostgreSQL
+    orgId: 1
+
+datasources:
+  - name: Alpha Bot PostgreSQL
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: host.docker.internal:5433
+    database: alpha_bot
+    user: postgres
+    secureJsonData:
+      password: "${GRAFANA_PG_PASSWORD}"
+    jsonData:
+      database: alpha_bot
+      sslmode: disable
+      maxOpenConns: 5
+      maxIdleConns: 2
+      connMaxLifetime: 14400
+      postgresVersion: 1800
+    isDefault: true
+    editable: true

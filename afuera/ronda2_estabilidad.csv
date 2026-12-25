@@ -1,0 +1,9 @@
+estrategia,mitad1_cagr,mitad1_sharpe,mitad2_cagr,mitad2_sharpe
+trend200,5.96,0.62,7.47,0.74
+momXS 6m k2,8.91,0.68,12.2,0.95
+rev 5d k2,6.79,0.44,5.12,0.41
+riskparity,5.76,0.83,6.1,0.85
+ens trend+mom+rp,6.71,0.78,7.83,0.88
+ens trend+mom+rev,7.58,0.75,7.82,0.79
+VARA 60/40,8.27,0.77,9.1,0.82
+VARA hold SPY,7.01,0.43,15.53,0.9

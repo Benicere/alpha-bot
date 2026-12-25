@@ -1,0 +1,5 @@
+# Los CSV de Yahoo se re-bajan solos con datos.py; no hace falta versionarlos.
+data/
+salida_*.txt
+agentes/**/__pycache__/
+agentes/**/data/

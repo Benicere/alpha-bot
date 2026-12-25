@@ -1,0 +1,108 @@
+# Configuración de herramientas de calidad. NO convierte al proyecto en un
+# paquete instalable — es solo el archivo donde ruff y mypy esperan su config.
+#
+# Filosofía (09/09/2026): estas reglas se agregan a 13.700 líneas ya escritas.
+# Poner el listón donde lo pondría un proyecto nuevo daría cientos de errores
+# preexistentes, y una lista de errores que nadie va a leer entera es igual a no
+# tener linter. Se empieza por lo que ATRAPA BUGS y se deja el estilo para
+# después.
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+exclude = [".venv", "migrations/versions", "__pycache__", "afuera/agentes"]
+
+[tool.ruff.lint]
+# F  = pyflakes: nombres no definidos, imports rotos, variables sin usar.
+#      Es el que habría cazado el `data_cfg` del collector zombie —un NameError
+#      que estuvo 42 días en producción— sin ejecutar una sola línea.
+# E9 = errores de sintaxis y de tabulación.
+# B  = bugbear: patrones que casi siempre son bugs (mutable default arguments,
+#      comparar con `is` contra literales, except sin usar la excepción).
+# UP = modernizaciones seguras de sintaxis.
+select = ["F", "E9", "B", "UP"]
+ignore = [
+    "B008",   # llamada en argumento por defecto: FastAPI-ismo, acá no aplica
+    "UP035",  # typing.Dict deprecado: cosmético, no vale tocar 85 archivos
+]
+
+[tool.ruff.lint.per-file-ignores]
+# CADA EXCEPCION LLEVA SU MOTIVO. Un `ignore` sin razon escrita es peor que el
+# aviso que silencia: dentro de seis meses nadie sabe si todavia aplica, y
+# revisarlo cuesta mas que haberlo anotado. Repasadas el 10/09/2026.
+
+# Los tests importan cosas para verificar que existen, no para usarlas.
+"tests/*" = ["F401"]
+
+# El E2E del collector zombie sabotea la config a proposito y exige que el
+# arranque falle. NO puede pedir una excepcion concreta: el bug de 2026 fue un
+# NameError, pero la proxima config rota puede tirar KeyError, TypeError o lo
+# que sea. Lo que se prueba es que falle RUIDOSAMENTE, no de que color.
+"tests/e2e/test_collector_escribe.py" = ["F401", "B017"]
+
+# El walk-forward desempaqueta (train_start, train_end, test_start, test_end) y
+# usa solo los dos ultimos. Renombrarlos a _train_start esconderia QUE es cada
+# posicion de la tupla, que es justamente lo que hace legible el fold.
+"tools/periodic/sweep.py" = ["B007"]
+"tests/stress/test_sweep_strict_walkforward.py" = ["F401", "B007"]
+"tools/ops/backfill_oi_metrics.py" = ["B007"]
+
+# `afuera/` es el expediente de la exploracion fuera de cripto: 1.700 corridas
+# ya cerradas con veredicto. Se conserva INTACTO como registro de lo que se
+# probo. Tocarlo para contentar al linter cambiaria el codigo que produjo los
+# numeros documentados, que es exactamente lo que no hay que hacer.
+# El B023 de atacar.py no es un bug: la funcion se llama dentro de la misma
+# vuelta del ciclo, asi que `tramo` vale lo que tiene que valer.
+"afuera/*" = ["F401", "F541", "B023", "B007"]
+"Alternativas/*" = ["F401", "F541", "B007"]
+
+# src/ml/ esta APAGADO (ver tests/health/test_ml_deshabilitado.py). Se importa
+# desde src/main.py y por eso no se borra, pero no corre. Las variables sin usar
+# son restos de experimentos y arreglarlas seria tocar codigo muerto.
+"src/ml/*" = ["F841", "B905"]
+
+# sync_db.py es una herramienta de operacion manual (espejo VPS<->local). El
+# col_types sin usar quedo de una version anterior; se anota en vez de tocarlo
+# porque el script anda y un cambio ahi se prueba moviendo bases de verdad.
+"scripts/sync_db.py" = ["F841", "B905"]
+
+# src/signals/base.py: Direction hereda de str y Enum a proposito, para que se
+# pueda comparar y serializar como texto sin convertir. StrEnum (UP042) haria lo
+# mismo, pero cambiar el tipo base de un enum que se guarda en la DB no es un
+# cambio cosmetico. Es de la estrategia de funding, que esta muerta.
+"src/signals/base.py" = ["UP042"]
+
+[tool.mypy]
+python_version = "3.13"
+# Arranque deliberadamente permisivo: el objetivo de esta primera pasada es
+# atrapar errores REALES (atributos que no existen, argumentos de más o de
+# menos, None donde no puede ir), no anotar 13.700 líneas. Se puede endurecer
+# después, archivo por archivo, cuando haya evidencia de que vale la pena.
+ignore_missing_imports = true
+check_untyped_defs = false
+disallow_untyped_defs = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+exclude = ["migrations/versions", "\\.venv", "afuera/agentes"]
+
+[[tool.mypy.overrides]]
+# El bot vivo es lo único que maneja plata: ahí sí se chequean los cuerpos de
+# funciones sin anotar, que es donde viven los errores que importan. Se sumaron
+# sensores, señales, colector y utilidades el 09/09/2026, tras confirmar que no
+# generaban ruido nuevo.
+module = [
+    "src.trend.*", "src.llm_trader.*", "src.llm_main",
+    "src.execution.*", "src.loops.*",
+    "src.sensors.*", "src.signals.*", "src.collector.*",
+    "src.utils.*", "src.shutdown", "src.pairs", "src.fees",
+]
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+# El ML está deshabilitado hace más de un año y su código no se mantiene. Se
+# excluye del chequeo estricto a propósito: endurecerlo generaría una lista de
+# errores que nadie va a leer, sobre código que no corre. Si alguna vez se
+# reactiva, se saca esta excepción PRIMERO.
+module = ["src.ml.*"]
+check_untyped_defs = false
+ignore_errors = true

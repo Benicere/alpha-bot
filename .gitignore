@@ -1,0 +1,58 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+grafana/data/
+*.sqlite
+.DS_Store
+
+# ML models (contain training data fingerprints)
+models/*.pkl
+
+# Logs
+logs/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# Backtest outputs
+backtest_trades.csv
+
+# Reports: CSVs de sweep/pair_ranking se regeneran, no se trackean (README "Archivos que NO subir")
+reports/sweeps/*.csv
+reports/pair_ranking/*.csv
+reports/archive/
+
+# Backups de DB y dumps pesados (no van a git)
+backups/
+tmp/
+*.sql.gz
+
+# Backups de trabajo (.bak)
+*.bak
+*.bak_*
+
+# Examen de repaso (local, no se versiona)
+examen_proyecto.tex
+examen_proyecto.pdf
+
+# Frontend: dependencias y build (el web/.gitignore ya los cubre, esto es cinturon y tiradores)
+web/node_modules/
+web/dist/
+
+# Reportes de cobertura (se regeneran con pytest --cov)
+.coverage
+htmlcov/
+
+# Documentación privada: datos del VPS, cuentas (protocolo de docs, 03/12/2026)
+docs/private/

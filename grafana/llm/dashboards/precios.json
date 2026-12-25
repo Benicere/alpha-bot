@@ -1,0 +1,637 @@
+{
+  "uid": "precios",
+  "title": "Precios",
+  "description": "El precio y el gráfico de cualquier activo de Yahoo Finance. No toca el bot.",
+  "tags": [
+    "precios",
+    "yahoo"
+  ],
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "timezone": "browser",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "links": [
+    {
+      "title": "Volver a las carteras",
+      "type": "link",
+      "url": "/d/llm-main",
+      "icon": "dashboard",
+      "tooltip": "El tablero del trader DeepSeek",
+      "tags": [],
+      "asDropdown": false,
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": false
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "custom",
+        "name": "tipo",
+        "label": "Tipo",
+        "query": "Cripto : cripto, Acciones de EE.UU. : eeuu, Bolsa de Buenos Aires : ba, ETFs (fondos que cotizan) : etf, Índices y tasas : indice, Monedas : moneda, Materias primas : materia, Otro (lo escribo yo) : otro",
+        "current": {
+          "text": "Cripto",
+          "value": "cripto"
+        },
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "simbolo",
+        "label": "Activo",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "yahoo-finanzas"
+        },
+        "query": {
+          "refId": "variable",
+          "queryType": "infinity",
+          "infinityQuery": {
+            "refId": "variable",
+            "type": "json",
+            "source": "inline",
+            "data": "[{\"tipo\": \"cripto\", \"nombre\": \"Bitcoin\", \"simbolo\": \"BTC-USD\"}, {\"tipo\": \"cripto\", \"nombre\": \"Ethereum\", \"simbolo\": \"ETH-USD\"}, {\"tipo\": \"cripto\", \"nombre\": \"Solana\", \"simbolo\": \"SOL-USD\"}, {\"tipo\": \"cripto\", \"nombre\": \"XRP\", \"simbolo\": \"XRP-USD\"}, {\"tipo\": \"cripto\", \"nombre\": \"BNB\", \"simbolo\": \"BNB-USD\"}, {\"tipo\": \"cripto\", \"nombre\": \"Cardano\", \"simbolo\": \"ADA-USD\"}, {\"tipo\": \"cripto\", \"nombre\": \"Dogecoin\", \"simbolo\": \"DOGE-USD\"}, {\"tipo\": \"cripto\", \"nombre\": \"Tron\", \"simbolo\": \"TRX-USD\"}, {\"tipo\": \"cripto\", \"nombre\": \"Litecoin\", \"simbolo\": \"LTC-USD\"}, {\"tipo\": \"cripto\", \"nombre\": \"Chainlink\", \"simbolo\": \"LINK-USD\"}, {\"tipo\": \"cripto\", \"nombre\": \"Avalanche\", \"simbolo\": \"AVAX-USD\"}, {\"tipo\": \"cripto\", \"nombre\": \"Shiba Inu\", \"simbolo\": \"SHIB-USD\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Apple\", \"simbolo\": \"AAPL\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Microsoft\", \"simbolo\": \"MSFT\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Nvidia\", \"simbolo\": \"NVDA\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Amazon\", \"simbolo\": \"AMZN\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Google (Alphabet)\", \"simbolo\": \"GOOGL\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Meta (Facebook)\", \"simbolo\": \"META\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Tesla\", \"simbolo\": \"TSLA\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Berkshire Hathaway\", \"simbolo\": \"BRK-B\"}, {\"tipo\": \"eeuu\", \"nombre\": \"JPMorgan\", \"simbolo\": \"JPM\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Coca-Cola\", \"simbolo\": \"KO\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Mercado Libre\", \"simbolo\": \"MELI\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Globant\", \"simbolo\": \"GLOB\"}, {\"tipo\": \"eeuu\", \"nombre\": \"YPF (en Nueva York)\", \"simbolo\": \"YPF\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Galicia (en Nueva York)\", \"simbolo\": \"GGAL\"}, {\"tipo\": \"eeuu\", \"nombre\": \"Vista Energy\", \"simbolo\": \"VIST\"}, {\"tipo\": \"ba\", \"nombre\": \"Galicia\", \"simbolo\": \"GGAL.BA\"}, {\"tipo\": \"ba\", \"nombre\": \"YPF\", \"simbolo\": \"YPFD.BA\"}, {\"tipo\": \"ba\", \"nombre\": \"Pampa Energía\", \"simbolo\": \"PAMP.BA\"}, {\"tipo\": \"ba\", \"nombre\": \"Banco Macro\", \"simbolo\": \"BMA.BA\"}, {\"tipo\": \"ba\", \"nombre\": \"BBVA Argentina\", \"simbolo\": \"BBAR.BA\"}, {\"tipo\": \"ba\", \"nombre\": \"Telecom\", \"simbolo\": \"TECO2.BA\"}, {\"tipo\": \"ba\", \"nombre\": \"Transportadora de Gas del Sur\", \"simbolo\": \"TGSU2.BA\"}, {\"tipo\": \"ba\", \"nombre\": \"Aluar\", \"simbolo\": \"ALUA.BA\"}, {\"tipo\": \"ba\", \"nombre\": \"Ternium Argentina\", \"simbolo\": \"TXAR.BA\"}, {\"tipo\": \"ba\", \"nombre\": \"Cresud\", \"simbolo\": \"CRES.BA\"}, {\"tipo\": \"ba\", \"nombre\": \"Edenor\", \"simbolo\": \"EDN.BA\"}, {\"tipo\": \"etf\", \"nombre\": \"S&P 500 (SPY)\", \"simbolo\": \"SPY\"}, {\"tipo\": \"etf\", \"nombre\": \"Nasdaq 100 (QQQ)\", \"simbolo\": \"QQQ\"}, {\"tipo\": \"etf\", \"nombre\": \"Dow Jones (DIA)\", \"simbolo\": \"DIA\"}, {\"tipo\": \"etf\", \"nombre\": \"Empresas chicas de EE.UU. (IWM)\", \"simbolo\": \"IWM\"}, {\"tipo\": \"etf\", \"nombre\": \"Oro (GLD)\", \"simbolo\": \"GLD\"}, {\"tipo\": \"etf\", \"nombre\": \"Plata (SLV)\", \"simbolo\": \"SLV\"}, {\"tipo\": \"etf\", \"nombre\": \"Bonos del Tesoro a 20 años o más (TLT)\", \"simbolo\": \"TLT\"}, {\"tipo\": \"etf\", \"nombre\": \"Petróleo (USO)\", \"simbolo\": \"USO\"}, {\"tipo\": \"etf\", \"nombre\": \"Mercados emergentes (EEM)\", \"simbolo\": \"EEM\"}, {\"tipo\": \"etf\", \"nombre\": \"Argentina (ARGT)\", \"simbolo\": \"ARGT\"}, {\"tipo\": \"indice\", \"nombre\": \"S&P 500\", \"simbolo\": \"^GSPC\"}, {\"tipo\": \"indice\", \"nombre\": \"Nasdaq\", \"simbolo\": \"^IXIC\"}, {\"tipo\": \"indice\", \"nombre\": \"Dow Jones\", \"simbolo\": \"^DJI\"}, {\"tipo\": \"indice\", \"nombre\": \"Russell 2000\", \"simbolo\": \"^RUT\"}, {\"tipo\": \"indice\", \"nombre\": \"VIX (el miedo del mercado)\", \"simbolo\": \"^VIX\"}, {\"tipo\": \"indice\", \"nombre\": \"Tasa a 10 años de EE.UU.\", \"simbolo\": \"^TNX\"}, {\"tipo\": \"indice\", \"nombre\": \"Bovespa (Brasil)\", \"simbolo\": \"^BVSP\"}, {\"tipo\": \"indice\", \"nombre\": \"Euro Stoxx 50 (Europa)\", \"simbolo\": \"^STOXX50E\"}, {\"tipo\": \"indice\", \"nombre\": \"DAX (Alemania)\", \"simbolo\": \"^GDAXI\"}, {\"tipo\": \"indice\", \"nombre\": \"FTSE 100 (Inglaterra)\", \"simbolo\": \"^FTSE\"}, {\"tipo\": \"indice\", \"nombre\": \"Nikkei (Japón)\", \"simbolo\": \"^N225\"}, {\"tipo\": \"moneda\", \"nombre\": \"Dólar oficial en pesos\", \"simbolo\": \"ARS=X\"}, {\"tipo\": \"moneda\", \"nombre\": \"Euro en dólares\", \"simbolo\": \"EURUSD=X\"}, {\"tipo\": \"moneda\", \"nombre\": \"Dólar en reales\", \"simbolo\": \"BRL=X\"}, {\"tipo\": \"moneda\", \"nombre\": \"Libra en dólares\", \"simbolo\": \"GBPUSD=X\"}, {\"tipo\": \"moneda\", \"nombre\": \"Dólar en yenes\", \"simbolo\": \"JPY=X\"}, {\"tipo\": \"moneda\", \"nombre\": \"Índice del dólar\", \"simbolo\": \"DX-Y.NYB\"}, {\"tipo\": \"materia\", \"nombre\": \"Oro\", \"simbolo\": \"GC=F\"}, {\"tipo\": \"materia\", \"nombre\": \"Plata\", \"simbolo\": \"SI=F\"}, {\"tipo\": \"materia\", \"nombre\": \"Petróleo WTI\", \"simbolo\": \"CL=F\"}, {\"tipo\": \"materia\", \"nombre\": \"Petróleo Brent\", \"simbolo\": \"BZ=F\"}, {\"tipo\": \"materia\", \"nombre\": \"Gas natural\", \"simbolo\": \"NG=F\"}, {\"tipo\": \"materia\", \"nombre\": \"Cobre\", \"simbolo\": \"HG=F\"}, {\"tipo\": \"materia\", \"nombre\": \"Soja (en centavos de dólar)\", \"simbolo\": \"ZS=F\"}, {\"tipo\": \"materia\", \"nombre\": \"Maíz (en centavos de dólar)\", \"simbolo\": \"ZC=F\"}, {\"tipo\": \"materia\", \"nombre\": \"Trigo (en centavos de dólar)\", \"simbolo\": \"ZW=F\"}]",
+            "parser": "backend",
+            "format": "table",
+            "root_selector": "(\n  $eltipo := $decodeUrlComponent(\"${tipo:percentencode}\");\n  $escrito := $trim($decodeUrlComponent(\"${otro:percentencode}\"));\n  $eltipo = \"otro\"\n    ? [{\"texto\": $escrito = \"\" ? \"(escribilo en Otro símbolo)\" : $escrito, \"valor\": $escrito}]\n    : [$[tipo = $eltipo].{\"texto\": nombre, \"valor\": simbolo}]\n)",
+            "columns": [
+              {
+                "selector": "texto",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "valor",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "filters": []
+          }
+        },
+        "definition": "",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "current": {
+          "text": "Bitcoin",
+          "value": "BTC-USD"
+        },
+        "options": []
+      },
+      {
+        "type": "textbox",
+        "name": "otro",
+        "label": "Otro símbolo",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "options": []
+      },
+      {
+        "type": "custom",
+        "name": "vela",
+        "label": "Vela",
+        "query": "Automática : auto, 1 minuto : 1m, 5 minutos : 5m, 15 minutos : 15m, 30 minutos : 30m, 1 hora : 1h, 1 día : 1d, 1 semana : 1wk, 1 mes : 1mo",
+        "current": {
+          "text": "Automática",
+          "value": "auto"
+        },
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "options": []
+      },
+      {
+        "type": "query",
+        "name": "vela_usada",
+        "label": "Vela usada",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "yahoo-finanzas"
+        },
+        "query": {
+          "refId": "variable",
+          "queryType": "infinity",
+          "infinityQuery": {
+            "refId": "variable",
+            "type": "json",
+            "source": "inline",
+            "data": "{}",
+            "parser": "backend",
+            "format": "table",
+            "root_selector": "(\n  $dias := (${__to} - ${__from}) / 86400000;\n  $antiguedad := ($millis() - ${__from}) / 86400000;\n  $velas := [\n    {\"t\": \"1 minuto\", \"v\": \"1m\", \"d\": 1/1440, \"ok\": $antiguedad <= 29},\n    {\"t\": \"5 minutos\", \"v\": \"5m\", \"d\": 5/1440, \"ok\": $antiguedad <= 59},\n    {\"t\": \"15 minutos\", \"v\": \"15m\", \"d\": 15/1440, \"ok\": $antiguedad <= 59},\n    {\"t\": \"30 minutos\", \"v\": \"30m\", \"d\": 30/1440, \"ok\": $antiguedad <= 59},\n    {\"t\": \"1 hora\", \"v\": \"1h\", \"d\": 1/24, \"ok\": $antiguedad <= 729},\n    {\"t\": \"1 día\", \"v\": \"1d\", \"d\": 1, \"ok\": true},\n    {\"t\": \"1 semana\", \"v\": \"1wk\", \"d\": 7, \"ok\": true},\n    {\"t\": \"1 mes\", \"v\": \"1mo\", \"d\": 30, \"ok\": true}\n  ];\n  $validas := $velas[ok and ($dias / d <= 3000 or v = \"1mo\")];\n  $buenas := $validas[$dias / d <= 500];\n  $auto := $count($buenas) > 0 ? $buenas[0] : $validas[-1];\n  $pedida := $decodeUrlComponent(\"${vela:percentencode}\");\n  $elegida := $validas[v = $pedida];\n  $pedida = \"auto\" ? [{\"texto\": $auto.t & \" (automática)\", \"valor\": $auto.v}]\n    : $exists($elegida) ? [{\"texto\": $elegida.t, \"valor\": $elegida.v}]\n    : [{\"texto\": $auto.t & \" (la que elegiste no está para este rango)\", \"valor\": $auto.v}]\n)",
+            "columns": [
+              {
+                "selector": "texto",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "valor",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "filters": []
+          }
+        },
+        "definition": "",
+        "refresh": 2,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "hide": 2,
+        "current": {
+          "text": "30 minutos (automática)",
+          "value": "30m"
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Qué es",
+      "description": "Nombre, bolsa y moneda, según Yahoo.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 2
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "nombre": 0,
+              "bolsa": 1
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^(nombre|bolsa)$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "horizontal",
+        "text": {
+          "valueSize": 18
+        },
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Precio ahora",
+      "description": "El último precio que tiene Yahoo, en la moneda que dice \"Qué es\".",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "yahoo-finanzas"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "yahoo-finanzas"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/${simbolo:percentencode}?range=1d&interval=1d",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "chart.result[0].meta.(\n  $dec := $exists(priceHint) ? priceHint : 2;\n  $patron := $dec > 0 ? \"#.##0,\" & $pad(\"\", $dec, \"0\") : \"#.##0\";\n  $fmt := function($x) { $formatNumber($x, $x < 1 ? \"0,00########\" : $patron,\n                                        {\"decimal-separator\": \",\", \"grouping-separator\": \".\"}) };\n  {\n    \"nombre\": longName ? longName : shortName,\n    \"bolsa\": fullExchangeName & \" · \" & currency,\n    \"precio\": $fmt(regularMarketPrice),\n    \"hoy\": regularMarketChangePercent,\n    \"max52\": $fmt(fiftyTwoWeekHigh),\n    \"min52\": $fmt(fiftyTwoWeekLow)\n  }\n)",
+          "columns": [
+            {
+              "selector": "nombre",
+              "text": "nombre",
+              "type": "string"
+            },
+            {
+              "selector": "bolsa",
+              "text": "bolsa",
+              "type": "string"
+            },
+            {
+              "selector": "precio",
+              "text": "precio",
+              "type": "string"
+            },
+            {
+              "selector": "hoy",
+              "text": "hoy",
+              "type": "number"
+            },
+            {
+              "selector": "max52",
+              "text": "Máximo",
+              "type": "string"
+            },
+            {
+              "selector": "min52",
+              "text": "Mínimo",
+              "type": "string"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^precio$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Cambio hoy",
+      "description": "Contra el cierre anterior, según Yahoo.",
+      "gridPos": {
+        "x": 11,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 2
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^hoy$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "En el rango",
+      "description": "Del primer al último cierre del gráfico de abajo: cambia con el rango de fechas de arriba a la derecha.",
+      "gridPos": {
+        "x": 15,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "diffperc"
+          ],
+          "fields": "/^close$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "52 semanas",
+      "description": "El precio más alto y el más bajo del último año.",
+      "gridPos": {
+        "x": 19,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 2
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^(Máximo|Mínimo)$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value_and_name",
+        "orientation": "vertical",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 10,
+      "type": "candlestick",
+      "title": "${simbolo:text} · velas de ${vela_usada:text}",
+      "description": "Cada vela es un período del tamaño elegido: el cuerpo va de la apertura al cierre (verde si subió, rojo si bajó) y las líneas finas marcan el máximo y el mínimo. Abajo, el volumen.",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 15
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "yahoo-finanzas"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "yahoo-finanzas"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/${simbolo:percentencode}?period1=${__from:date:seconds}&period2=${__to:date:seconds}&interval=${vela_usada:percentencode}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "(\n  $r := chart.result[0];\n  $q := $r.indicators.quote[0];\n  $map($r.timestamp, function($t, $i) {\n    {\"time\": $t, \"open\": $q.open[$i], \"high\": $q.high[$i], \"low\": $q.low[$i],\n     \"close\": $q.close[$i], \"volume\": $q.volume[$i]}\n  })[close != null]\n)",
+          "columns": [
+            {
+              "selector": "time",
+              "text": "time",
+              "type": "timestamp_epoch_s"
+            },
+            {
+              "selector": "open",
+              "text": "open",
+              "type": "number"
+            },
+            {
+              "selector": "high",
+              "text": "high",
+              "type": "number"
+            },
+            {
+              "selector": "low",
+              "text": "low",
+              "type": "number"
+            },
+            {
+              "selector": "close",
+              "text": "close",
+              "type": "number"
+            },
+            {
+              "selector": "volume",
+              "text": "volume",
+              "type": "number"
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "axisPlacement": "auto",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mode": "candles+volume",
+        "candleStyle": "candles",
+        "colorStrategy": "open-close",
+        "colors": {
+          "up": "green",
+          "down": "red"
+        },
+        "includeAllFields": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "text",
+      "title": "Cómo se usa",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 17
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**1.** En **Tipo**, qué querés ver. **2.** En **Activo**, cuál: la lista cambia según el tipo (abajo está todo lo que hay). **3.** Arriba a la derecha, el rango de fechas. **4.** En **Vela**, cuánto tiempo representa cada vela. Con **Automática** se elige sola según el rango. Yahoo no da velas chicas para rangos largos (1 minuto: solo el último mes; 5 a 30 minutos: los últimos 60 días; 1 hora: los últimos 2 años): si elegís una que no está, se usa la automática y el título del gráfico lo dice. Se actualiza solo cada 30 segundos.\n\n| Tipo | Activos |\n|---|---|\n| Cripto | Bitcoin · Ethereum · Solana · XRP · BNB · Cardano · Dogecoin · Tron · Litecoin · Chainlink · Avalanche · Shiba Inu |\n| Acciones de EE.UU. | Apple · Microsoft · Nvidia · Amazon · Google (Alphabet) · Meta (Facebook) · Tesla · Berkshire Hathaway · JPMorgan · Coca-Cola · Mercado Libre · Globant · YPF (en Nueva York) · Galicia (en Nueva York) · Vista Energy |\n| Bolsa de Buenos Aires | Galicia · YPF · Pampa Energía · Banco Macro · BBVA Argentina · Telecom · Transportadora de Gas del Sur · Aluar · Ternium Argentina · Cresud · Edenor |\n| ETFs (fondos que cotizan) | S&P 500 (SPY) · Nasdaq 100 (QQQ) · Dow Jones (DIA) · Empresas chicas de EE.UU. (IWM) · Oro (GLD) · Plata (SLV) · Bonos del Tesoro a 20 años o más (TLT) · Petróleo (USO) · Mercados emergentes (EEM) · Argentina (ARGT) |\n| Índices y tasas | S&P 500 · Nasdaq · Dow Jones · Russell 2000 · VIX (el miedo del mercado) · Tasa a 10 años de EE.UU. · Bovespa (Brasil) · Euro Stoxx 50 (Europa) · DAX (Alemania) · FTSE 100 (Inglaterra) · Nikkei (Japón) |\n| Monedas | Dólar oficial en pesos · Euro en dólares · Dólar en reales · Libra en dólares · Dólar en yenes · Índice del dólar |\n| Materias primas | Oro · Plata · Petróleo WTI · Petróleo Brent · Gas natural · Cobre · Soja (en centavos de dólar) · Maíz (en centavos de dólar) · Trigo (en centavos de dólar) |\n\n**¿No está el que buscás?** Elegí el tipo **Otro (lo escribo yo)** y escribí su símbolo en **Otro símbolo**. El símbolo se encuentra buscando el nombre en finance.yahoo.com: es el código que aparece al lado (por ejemplo `KO` para Coca-Cola o `GGAL.BA` para Galicia en Buenos Aires). El **Merval** no está porque Yahoo da su precio pero no su historia; para seguir a la Argentina sirve el ETF **ARGT** (en ETFs).\n\n**Lo que hay que saber.** Yahoo no es una API oficial: puede cambiar sin aviso (la usa también el trader, así que nos enteraríamos por los dos lados). Las acciones solo se mueven en horario de su bolsa; fuera de él se ve el último cierre. Algunas bolsas de afuera llegan con 15-20 minutos de demora. **Este tablero no toca el bot**: Grafana le pide los precios a Yahoo desde esta PC, sin pasar por el VPS ni por la base."
+      }
+    }
+  ]
+}

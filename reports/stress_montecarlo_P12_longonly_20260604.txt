@@ -1,0 +1,44 @@
+﻿Se�ales LONG generadas: 6245
+
+CONFIG ESTRESADA: P12 lb4 SL1.5 TP10 H48/8 LONG-ONLY
+Trades historicos: 1624 | span 2212 dias | 268 trades/ano
+PF historico bruto: 1.87
+======================================================================
+MONTE CARLO + RISK OF RUIN
+======================================================================
+Capital inicial:        $1,000.00
+Stake por trade:        50% del equity (compounding)
+Pool historico:         1,624 trades (sweep best config)
+Horizonte por sim:      60 trades (~82 dias al ritmo historico)
+Simulaciones:           10,000
+
+--- Distribucion del retorno final ---
+  P5  (peor 5%):      +0.87%
+  P25:               +15.03%
+  P50 (mediana):     +27.53%
+  P75:               +41.48%
+  P95 (mejor 5%):    +65.64%
+  Promedio:          +29.50%
+  % runs rentables:  95.62%
+
+--- Distribucion del max drawdown ---
+  P5  (mejor 5%):     4.01%
+  P25:                5.52%
+  P50 (mediana):      6.97%
+  P75:                9.00%
+  P95 (peor 5%):     12.85%
+
+--- Risk of Ruin (probabilidad de tocar el umbral en algun momento) ---
+  Tocar -20% del capital:   0.06%
+  Tocar -30% del capital:   0.00%
+  Tocar -50% del capital:   0.00%
+
+--- LIMITACIONES (leer antes de decidir) ---
+  El bootstrap asume que los trades son independientes y vienen de la misma
+  distribucion. En la realidad las rachas de SL existen (clustering de
+  perdidas), los regimenes de mercado cambian, y la volatilidad varia. Esto
+  significa que el bootstrap subestima la varianza real y, en consecuencia,
+  el riesgo de drawdowns y de ruina. Tomar los percentiles como cota inferior
+  optimista, no como pronostico. A horizontes largos (1+ anos) los retornos
+  compuestos sobreestiman el escenario realista.
+======================================================================

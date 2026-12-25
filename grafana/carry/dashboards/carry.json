@@ -1,0 +1,425 @@
+{
+  "uid": "alpha-bot-carry",
+  "title": "Alpha Bot - Carry Delta-Neutral (ARCHIVADO: 13/06 al 06/08/2026)",
+  "tags": [
+    "alpha-bot",
+    "carry"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "2026-06-10T00:00:00.000Z",
+    "to": "2026-08-10T00:00:00.000Z"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Equity del carry (USD)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 990
+              },
+              {
+                "color": "green",
+                "value": 1000
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT timestamp AS time, equity FROM carry_snapshots_54d WHERE is_paper = true ORDER BY timestamp DESC LIMIT 1",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Funding cobrado acumulado (USD)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 4,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT timestamp AS time, funding_collected_total FROM carry_snapshots_54d WHERE is_paper = true ORDER BY timestamp DESC LIMIT 1",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Retorno total (%)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 3,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT timestamp AS time, (equity/1000.0 - 1)*100 AS retorno_pct FROM carry_snapshots_54d WHERE is_paper = true ORDER BY timestamp DESC LIMIT 1",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "¿Está todo bien?",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "ARCHIVADO.*",
+                "result": {
+                  "color": "blue",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "estado",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT 'ARCHIVADO - corrió 54 días en paper, del 13/06 al 06/08/2026' AS estado",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Equity del carry en el tiempo",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Funding acumulado"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Funding cobrado (USD)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT timestamp AS time, equity AS \"Equity\", funding_collected_total AS \"Funding acumulado\" FROM carry_snapshots_54d WHERE is_paper = true AND $__timeFilter(timestamp) ORDER BY timestamp",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "APY anualizado corriente (referencia: backtest ~8-11%)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 5
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH base AS (SELECT MIN(timestamp) AS t0 FROM carry_snapshots_54d WHERE is_paper=true) SELECT s.timestamp AS time, CASE WHEN EXTRACT(EPOCH FROM (s.timestamp - b.t0)) > 86400 THEN ((s.equity/1000.0) ^ (31536000.0 / GREATEST(EXTRACT(EPOCH FROM (s.timestamp - b.t0)), 86400)) - 1)*100 ELSE NULL END AS \"APY anualizado %\" FROM carry_snapshots_54d s, base b WHERE s.is_paper = true AND $__timeFilter(s.timestamp) ORDER BY s.timestamp",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Posiciones de carry",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT symbol AS \"Par\", entry_time AS \"Abierta\", ROUND(notional_usd,2) AS \"Notional/pata\", ROUND(funding_collected_usd,4) AS \"Funding cobrado\", funding_settlements AS \"Settlements\", ROUND(entry_cost_usd,2) AS \"Costo entrada\", CASE WHEN exit_time IS NULL THEN 'ABIERTA' ELSE 'cerrada' END AS \"Estado\", ROUND(net_pnl_usd,2) AS \"Neto realizado\" FROM carry_positions_54d WHERE is_paper = true ORDER BY entry_time DESC",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1137 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 11,
+      "title": "Capital Actual",
+      "description": "Capital total actual (balance inicial + PnL neto de trades cerrados)",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "SELECT ROUND(equity::numeric, 2)::float as \"Capital\" FROM portfolio_snapshots WHERE is_paper = TRUE ORDER BY timestamp DESC LIMIT 1",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 950
+              },
+              {
+                "color": "green",
+                "value": 1000
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "background"
+      }
+    },
+    {
+      "id": 20,
+      "title": "Pares en Juicio — Observación Post-Colapso",
+      "description": "Pares freezeados por SL consecutivos. El bot los observa cada hora: precio, funding y volumen. Se descongelan solos si se normalizan, o te avisa por Telegram para que decidas.",
+      "type": "table",
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "SELECT REPLACE(REPLACE(symbol, '/USDT:USDT', ''), '/USDT', '') as \"Par\", status as \"Estado\", consecutive_sl as \"SL Consec.\", ROUND(price_at_freeze::numeric, 4) as \"Precio Freeze\", ROUND(min_price::numeric, 4) as \"Precio Min\", ROUND(COALESCE((SELECT close FROM candles WHERE symbol = fp.symbol ORDER BY timestamp DESC LIMIT 1), price_at_freeze)::numeric, 4) as \"Precio Actual\", ROUND(((COALESCE((SELECT close FROM candles WHERE symbol = fp.symbol ORDER BY timestamp DESC LIMIT 1), price_at_freeze) - min_price) / NULLIF(min_price, 0) * 100)::numeric, 1) as \"Rec. Min %\", ROUND(EXTRACT(EPOCH FROM (NOW() - frozen_at))/3600, 1) as \"Horas\", COALESCE((SELECT ROUND(global_percentile::numeric,1)::text FROM signal_rankings WHERE symbol = fp.symbol ORDER BY timestamp DESC LIMIT 1), 'N/A') as \"Funding P\" FROM frozen_pairs fp ORDER BY frozen_at DESC",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Par"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Estado"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SL Consec."
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Precio Freeze"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Precio Min"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Precio Actual"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Horas"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Funding P"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rec. Min %"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 5
+                    },
+                    {
+                      "color": "green",
+                      "value": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "sortBy": [
+          {
+            "displayName": "Horas",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "title": "Equity Curve (Paper Trading)",
+      "description": "Portfolio equity over time. The most important chart — should trend upward.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "SELECT timestamp as time, equity as \"Equity\", peak_equity as \"Peak\", cash as \"Cash\" FROM portfolio_snapshots WHERE is_paper = TRUE ORDER BY timestamp",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2
+          },
+          "unit": "currencyUSD"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Peak"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Equity"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cash"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "title": "Drawdown %",
+      "description": "Current drawdown from peak equity. Should stay below 18% (circuit breaker threshold).",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "SELECT timestamp as time, drawdown_pct as \"Drawdown %\" FROM portfolio_snapshots WHERE is_paper = TRUE ORDER BY timestamp",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20
+          },
+          "unit": "percent",
+          "color": {
+            "fixedColor": "red",
+            "mode": "fixed"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Performance Summary — ${periodo}",
+      "description": "Key metrics at a glance. Usá el selector 'Período' arriba para cambiar entre global y hoy.",
+      "type": "stat",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "SELECT 'Trades' as metric, COUNT(*)::float as value FROM trades WHERE exit_time IS NOT NULL AND is_paper = TRUE AND ('${periodo}' = 'Global' OR exit_time >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')) UNION ALL SELECT 'Win Rate %', ROUND(COUNT(*) FILTER (WHERE pnl_usd > 0)::numeric / NULLIF(COUNT(*), 0) * 100, 1)::float FROM trades WHERE exit_time IS NOT NULL AND is_paper = TRUE AND ('${periodo}' = 'Global' OR exit_time >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')) UNION ALL SELECT 'Total PnL $', ROUND(COALESCE(SUM(pnl_usd), 0)::numeric, 2)::float FROM trades WHERE exit_time IS NOT NULL AND is_paper = TRUE AND ('${periodo}' = 'Global' OR exit_time >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')) UNION ALL SELECT 'Avg PnL $', ROUND(COALESCE(AVG(pnl_usd), 0)::numeric, 2)::float FROM trades WHERE exit_time IS NOT NULL AND is_paper = TRUE AND ('${periodo}' = 'Global' OR exit_time >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')) UNION ALL SELECT 'Total Fees $', ROUND(COALESCE(SUM(fees_usd), 0)::numeric, 2)::float FROM trades WHERE exit_time IS NOT NULL AND is_paper = TRUE AND ('${periodo}' = 'Global' OR exit_time >= DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC')) UNION ALL SELECT 'Max DD %', COALESCE(MAX(drawdown_pct), 0)::float FROM portfolio_snapshots WHERE is_paper = TRUE",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "orientation": "horizontal"
+      },
+      "transformations": [
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "metric",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "value",
+                "handlerKey": "field.value"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Trade PnL History",
+      "description": "All closed trades. Green = profit, Red = loss. Scroll to see more.",
+      "type": "table",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "SELECT exit_time as \"Fecha Cierre\", REPLACE(REPLACE(symbol, '/USDT:USDT', ''), '/USDT', '') || ' ' || side as \"Trade\", ROUND(pnl_usd::numeric, 2) as \"PnL $\", ROUND(pnl_pct::numeric, 2) as \"PnL %\", ROUND(EXTRACT(EPOCH FROM (exit_time - entry_time))/3600, 1) as \"Duración (h)\" FROM trades WHERE exit_time IS NOT NULL AND is_paper = TRUE ORDER BY exit_time DESC",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PnL $"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "sortBy": [
+          {
+            "displayName": "Fecha Cierre",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "title": "Open Positions",
+      "description": "Currently open trades. Should be 0-2.",
+      "type": "table",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "SELECT REPLACE(REPLACE(t.symbol, '/USDT:USDT', ''), '/USDT', '') as \"Symbol\", t.side as \"Side\", ROUND(lp.price::numeric, 6) as \"Live Price\", ROUND(t.entry_price::numeric, 4) as \"Entry Price\", ROUND((t.entry_price * t.quantity)::numeric, 2) as \"Stake $\", ROUND(t.stop_loss::numeric, 4) as \"Stop Loss\", ROUND(t.take_profit::numeric, 4) as \"Take Profit\", t.entry_time as \"Entry Time\", ROUND(EXTRACT(EPOCH FROM (NOW() - t.entry_time))/3600, 1) as \"Hours Open\" FROM trades t LEFT JOIN live_prices lp ON lp.symbol = t.symbol WHERE t.exit_time IS NULL AND t.is_paper = TRUE ORDER BY t.entry_time",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Signal Ranking — Competencia por Slots",
+      "description": "Las 8 monedas de la whitelist ordenadas por strength. Muestra cuál tiene señal activa y cuál tiene posición abierta.",
+      "type": "table",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "WITH latest AS (SELECT MAX(timestamp) as ts FROM signal_rankings), ranked AS (SELECT *, ROW_NUMBER() OVER (ORDER BY strength DESC, global_percentile ASC) as rank FROM signal_rankings r JOIN latest l ON r.timestamp = l.ts) SELECT '#' || r.rank::text as \"#\", REPLACE(REPLACE(r.symbol, '/USDT:USDT', ''), '/USDT', '') as \"Par\", COALESCE(r.direction, '-') as \"Dirección\", ROUND(r.strength::numeric, 3) as \"Strength\", CASE WHEN r.has_signal THEN ROUND((r.strength_pct * 100)::numeric, 0)::text || '%' ELSE '-' END as \"Fuerza %\", ROUND(r.global_percentile::numeric, 1) as \"Percentil\", CASE WHEN r.has_signal THEN 'SI' ELSE '-' END as \"Señal\", CASE WHEN t.id IS NOT NULL THEN 'ABIERTA' WHEN fp.status = 'frozen' THEN 'EN JUICIO' ELSE '-' END as \"Posición\", ROUND(lp.price::numeric, 6) as \"Live Price\" FROM ranked r LEFT JOIN trades t ON t.symbol = r.symbol AND t.exit_time IS NULL LEFT JOIN frozen_pairs fp ON fp.symbol = r.symbol AND fp.status = 'frozen' LEFT JOIN live_prices lp ON lp.symbol = r.symbol ORDER BY CASE WHEN fp.status = 'frozen' THEN 1 ELSE 0 END, r.rank",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Señal Activa"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "SI": {
+                        "text": "SI",
+                        "color": "green"
+                      },
+                      "-": {
+                        "text": "-",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Posición"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ABIERTA": {
+                        "text": "ABIERTA",
+                        "color": "yellow"
+                      },
+                      "-": {
+                        "text": "-",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Strength"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.5
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "title": "Recent Closed Trades",
+      "description": "Last 20 closed trades with details.",
+      "type": "table",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 54
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "SELECT REPLACE(REPLACE(symbol, '/USDT:USDT', ''), '/USDT', '') as \"Symbol\", side as \"Side\", ROUND(entry_price::numeric, 4) as \"Entry\", ROUND(exit_price::numeric, 4) as \"Exit\", ROUND(pnl_usd::numeric, 2) as \"PnL $\", ROUND(pnl_pct::numeric, 2) as \"PnL %\", ROUND(fees_usd::numeric, 2) as \"Fees $\", exit_reason as \"Exit Reason\", entry_time as \"Entry Time\", exit_time as \"Exit Time\", ROUND(EXTRACT(EPOCH FROM (exit_time - entry_time))/3600, 1) as \"Hold Hours\" FROM trades WHERE exit_time IS NOT NULL AND is_paper = TRUE ORDER BY exit_time DESC LIMIT 20",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PnL $"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "title": "Equity vs Benchmarks",
+      "description": "Bot equity compared to just holding BTC or ETH. The bot should beat both.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 64
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "SELECT timestamp as time, portfolio_equity as \"Bot Equity\", btc_hold_value as \"Hold BTC\", eth_hold_value as \"Hold ETH\" FROM benchmarks WHERE portfolio_equity IS NOT NULL ORDER BY timestamp",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2
+          },
+          "unit": "currencyUSD"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bot Equity"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hold BTC"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hold ETH"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "title": "Profit Factor Progress",
+      "description": "Rolling profit factor. Target: > 1.3 to go live.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 74
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "WITH closed AS (SELECT exit_time, pnl_usd FROM trades WHERE exit_time IS NOT NULL AND is_paper = TRUE ORDER BY exit_time), running AS (SELECT exit_time, SUM(GREATEST(pnl_usd, 0)) OVER (ORDER BY exit_time) as gross_profit, SUM(ABS(LEAST(pnl_usd, 0))) OVER (ORDER BY exit_time) as gross_loss, ROW_NUMBER() OVER (ORDER BY exit_time) as trade_num FROM closed) SELECT exit_time as time, CASE WHEN gross_loss > 0 THEN ROUND((gross_profit / gross_loss)::numeric, 2) ELSE 0 END as \"Profit Factor\" FROM running WHERE trade_num >= 5",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "green",
+                "value": 1.3
+              }
+            ]
+          },
+          "custom.thresholdsStyle": {
+            "mode": "line"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "Go-Live Checklist",
+      "description": "All criteria must be met before switching to live trading.",
+      "type": "table",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 74
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "WITH stats AS (SELECT COUNT(*) as total_trades, COUNT(*) FILTER (WHERE pnl_usd > 0) as wins, COALESCE(SUM(GREATEST(pnl_usd, 0)), 0) as gross_profit, COALESCE(SUM(ABS(LEAST(pnl_usd, 0))), 0) as gross_loss, COALESCE(AVG(pnl_usd), 0) as avg_pnl FROM trades WHERE exit_time IS NOT NULL AND is_paper = TRUE), dd AS (SELECT COALESCE(MAX(drawdown_pct), 0) as max_dd FROM portfolio_snapshots WHERE is_paper = TRUE), days AS (SELECT COALESCE(EXTRACT(EPOCH FROM (MAX(exit_time) - MIN(entry_time)))/86400, 0) as trading_days FROM trades WHERE is_paper = TRUE) SELECT 'Min 30 trades' as \"Criteria\", s.total_trades || ' / 30' as \"Progress\", CASE WHEN s.total_trades >= 30 THEN 'PASS' ELSE 'PENDING' END as \"Status\" FROM stats s UNION ALL SELECT 'Profit Factor > 1.3', ROUND((CASE WHEN s.gross_loss > 0 THEN s.gross_profit / s.gross_loss ELSE 0 END)::numeric, 2) || ' / 1.30', CASE WHEN s.gross_loss > 0 AND s.gross_profit / s.gross_loss > 1.3 THEN 'PASS' ELSE 'PENDING' END FROM stats s UNION ALL SELECT 'Edge > 0.5%/trade', ROUND(COALESCE(AVG(t.pnl_pct), 0)::numeric, 2) || '% / 0.50%', CASE WHEN COALESCE(AVG(t.pnl_pct), 0) > 0.5 THEN 'PASS' ELSE 'PENDING' END FROM trades t WHERE t.exit_time IS NOT NULL AND t.is_paper = TRUE UNION ALL SELECT 'Max Drawdown < 18%', ROUND(d.max_dd::numeric, 1) || '% / 18%', CASE WHEN d.max_dd < 18 THEN 'PASS' ELSE 'PENDING' END FROM dd d UNION ALL SELECT 'Min 30 days', ROUND(dy.trading_days::numeric, 0) || ' / 30', CASE WHEN dy.trading_days >= 30 THEN 'PASS' ELSE 'PENDING' END FROM days dy",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "yellow",
+                      "value": null
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PASS": {
+                        "color": "green",
+                        "index": 0,
+                        "text": "PASS"
+                      },
+                      "PENDING": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "PENDING"
+                      },
+                      "FAIL": {
+                        "color": "red",
+                        "index": 2,
+                        "text": "FAIL"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "title": "Signals Generated (Last 7 Days)",
+      "description": "All signals the bot detected, whether traded or not.",
+      "type": "table",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 82
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "SELECT REPLACE(REPLACE(symbol, '/USDT:USDT', ''), '/USDT', '') as \"Symbol\", signal_type as \"Type\", direction as \"Dir\", ROUND(strength::numeric, 2) as \"Strength\", ROUND(ml_score::numeric, 3) as \"ML Score\", acted_on as \"Traded?\", timestamp as \"Time\" FROM signals WHERE timestamp > NOW() - INTERVAL '7 days' ORDER BY timestamp DESC LIMIT 50",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "¿Está todo bien? (a prueba de tontos)",
+      "description": "Verde = los datos cargan bien y no hubo alertas del healthcheck en 24h. Rojo = algo para revisar (el detalle llega solo por Telegram). No hace falta mirar nada más de este dashboard para saber si el sistema está sano.",
+      "type": "stat",
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 90
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          },
+          "rawSql": "SELECT CASE WHEN (SELECT COUNT(*) FROM healthcheck_alerts WHERE alerted_at >= NOW() - INTERVAL '24 hours') > 0 THEN 'REVISAR: hubo alertas del healthcheck (mira Telegram)' WHEN COALESCE((SELECT MAX(created_at) FROM funding_rates), 'epoch'::timestamptz) < NOW() - INTERVAL '12 hours' THEN 'REVISAR: funding atrasado' WHEN COALESCE((SELECT MAX(created_at) FROM open_interest), 'epoch'::timestamptz) < NOW() - INTERVAL '30 minutes' THEN 'REVISAR: open interest atrasado' WHEN COALESCE((SELECT MAX(created_at) FROM candles WHERE timeframe = '1h'), 'epoch'::timestamptz) < NOW() - INTERVAL '2 hours' THEN 'REVISAR: velas atrasadas' WHEN COALESCE((SELECT MAX(timestamp) FROM signal_rankings), 'epoch'::timestamptz) < NOW() - INTERVAL '2 hours' THEN 'REVISAR: el bot no esta generando senales' ELSE 'TODO BIEN' END AS \"Datos del bot\"",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "TODO BIEN": {
+                  "color": "green",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "REVISAR.*",
+                "result": {
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "background"
+      }
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": [
+    "alpha-bot",
+    "paper-trading"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "periodo",
+        "type": "custom",
+        "label": "📊 Período",
+        "query": "Global,Hoy",
+        "options": [
+          {
+            "text": "Global",
+            "value": "Global",
+            "selected": true
+          },
+          {
+            "text": "Hoy",
+            "value": "Hoy",
+            "selected": false
+          }
+        ],
+        "current": {
+          "text": "Global",
+          "value": "Global"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "multi": false
+      }
+    ]
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Alpha Bot - Paper Trading",
+  "uid": "alpha-bot-paper",
+  "version": 1
+}

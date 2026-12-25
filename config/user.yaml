@@ -1,0 +1,66 @@
+# Parámetros que vos editás manualmente.
+# Estos son tus controles operativos.
+
+paper_trading:
+  enabled: true             # Cambiar a false cuando pasés a live
+  initial_balance: 1000.0   # Balance simulado en paper
+
+risk:
+  max_position_pct: 0.30            # Tope de equity por posición. Stake = min(cash/slots libres, equity*este_valor). 0.50→0.30 el 04/06; 0.33→0.30 el 08/06/2026.
+  # MODO RECOLECTOR (11/06/2026): max_open_positions en 0 = el bot NO abre trades
+  # nuevos (el gatekeeper bloquea por slots) pero el collector sigue juntando
+  # datos sanos y los exits cierran lo que quede abierto. Motivo: la campaña de
+  # re-derivación demostró que P12 long-only da PF 0.85 honesto — seguir
+  # "validando" esa config no informa nada. Se restaura a 3 cuando haya una
+  # estrategia nueva validada (ver ROADMAP, decisión estratégica).
+  max_open_positions: 0             # Era 3 (2→3 el 08/06/2026). 0 = modo recolector.
+  max_daily_drawdown_pct: 8.0       # Frenar el día si pierde > 8%
+  max_total_drawdown_pct: 18.0      # Circuit breaker total (backtest MaxDD=17.2%)
+  circuit_breaker_cooldown_hours: 24
+# Nota: el bot NO usa leverage. Estrategia es funding mean reversion, no
+# apalancamiento. Si en el futuro quisieras leverage, requiere re-validar
+# backtest y un cambio explicito al codigo del executor.
+
+# ── Trader DeepSeek (EXP-04, ESTRATEGIA ACTIVA desde 02/11/2026) ────────────
+# La corre src/llm_main.py. Un LLM decide una vez por día cuánto tener de siete
+# activos (BTC, ETH, SPY, QQQ, GLD, TLT, USO), en cuatro carteras de papel que
+# se comparan: DeepSeek con internet, DeepSeek solo con precio, comprar y
+# esperar, y al azar. Pre-registro: reports/experimentos/04_trader_deepseek.md.
+#
+# La clave va en el .env como DEEPSEEK_API_KEY. Se relee en cada vuelta: al
+# cargarla, el experimento arranca solo, sin reiniciar el bot.
+#
+# Lo pre-registrado (activos, horario, modelo, límites por decisión) vive en
+# src/llm_trader/core.py y NO acá, por lo mismo que el trend (ARCHITECTURE.md E3).
+llm_trader:
+  enabled: true
+  # Tope de gasto en DeepSeek por mes calendario (UTC). Al llegar, las carteras
+  # 1 y 2 se quedan quietas hasta el mes siguiente. La cuenta es prepaga, así que
+  # el saldo cargado es además un tope duro.
+  tope_mensual_usd: 5.0
+
+# ── Trend following + vol targeting (ARCHIVADO el 02/11/2026) ───────────────
+# Corrió en paper del 07/08 al 02/11/2026 (87 días). Sus tablas quedaron como
+# trend_*_87d y su tablero en localhost:3013. La corre src/trend_main.py.
+#
+# Los parámetros de la estrategia (MA 200, vol target 30%) NO están acá a
+# propósito: viven en src/trend/core.py, que es lo que valida el replay
+# histórico. Si estuvieran en un YAML, cualquiera los cambiaría sin re-validar
+# — que es exactamente cómo el carry terminó operando otra estrategia.
+trend:
+  enabled: false
+
+# ── Carry delta-neutral (estrategia ALTERNATIVA, EXP-03) ────────────────────
+# La corre src/carry_main.py. Corrió en paper del 13/06 al 07/08/2026: dio ~$0
+# porque operaba con el universo equivocado (ver reports/experimentos/).
+# Apagada, no borrada.
+carry:
+  enabled: false            # el carry_main lo usa; el bot de funding lo ignora
+  # initial_balance y paper_trading.enabled se comparten con la sección de arriba.
+  # No hay SL/TP ni slots: opera UN par a la vez (el de mejor funding 30d),
+  # mitad del capital por pata (long spot + short perp = delta cero).
+
+logging:
+  level: INFO               # DEBUG si querés más detalle
+  file: logs/alpha_bot.log
+  format: text              # "text" legible para humanos, "json" para queries con jq

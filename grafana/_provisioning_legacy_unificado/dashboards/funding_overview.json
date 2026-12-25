@@ -1,0 +1,216 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Funding Rate Heatmap (Last 7 Days)",
+      "type": "table",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+          "rawSql": "SELECT symbol, timestamp, rate, rate * 100 as rate_pct, mark_price FROM funding_rates WHERE timestamp > NOW() - INTERVAL '7 days' ORDER BY timestamp DESC LIMIT 500",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Top Funding Rates Now (Extreme = Signal)",
+      "type": "barchart",
+      "gridPos": { "h": 16, "w": 24, "x": 0, "y": 10 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+          "rawSql": "SELECT DISTINCT ON (symbol) REPLACE(REPLACE(symbol, '/USDT:USDT', ''), '/USDT', '') as pair, rate * 10000 as rate_bps FROM funding_rates ORDER BY symbol, timestamp DESC",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "continuous-GrYlRd" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "xTickLabelRotation": 0
+      }
+    },
+    {
+      "id": 3,
+      "title": "Funding Rate History (BTC)",
+      "type": "timeseries",
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 26 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+          "rawSql": "SELECT timestamp as \"time\", rate * 10000 as \"funding_bps\" FROM funding_rates WHERE symbol = 'BTC/USDT:USDT' AND $__timeFilter(timestamp) ORDER BY timestamp",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "fillOpacity": 20, "lineWidth": 2 }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Funding Rate History (ETH)",
+      "type": "timeseries",
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 26 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+          "rawSql": "SELECT timestamp as \"time\", rate * 10000 as \"funding_bps\" FROM funding_rates WHERE symbol = 'ETH/USDT:USDT' AND $__timeFilter(timestamp) ORDER BY timestamp",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "fillOpacity": 20, "lineWidth": 2 }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Open Interest - Top Pairs",
+      "type": "timeseries",
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 36 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+          "rawSql": "SELECT timestamp as \"time\", symbol || ' OI' as metric, oi_notional / 1e9 as \"OI_billions\" FROM open_interest WHERE symbol IN ('BTC/USDT:USDT','ETH/USDT:USDT','SOL/USDT:USDT') AND $__timeFilter(timestamp) ORDER BY timestamp",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "fillOpacity": 10 }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Liquidations (Last 24h)",
+      "type": "timeseries",
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 36 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+          "rawSql": "SELECT date_trunc('minute', timestamp) as \"time\", SUM(notional_usd) as \"liquidations_usd\" FROM liquidations WHERE timestamp > NOW() - INTERVAL '24 hours' GROUP BY 1 ORDER BY 1",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "custom": { "fillOpacity": 30, "lineWidth": 2 }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Candle Close Prices - BTC & ETH",
+      "type": "timeseries",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 46 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+          "rawSql": "SELECT timestamp as \"time\", close as \"BTC Price\" FROM candles WHERE symbol = 'BTC/USDT:USDT' AND timeframe = '1h' AND $__timeFilter(timestamp) ORDER BY timestamp",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        },
+        {
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+          "rawSql": "SELECT timestamp as \"time\", close as \"ETH Price\" FROM candles WHERE symbol = 'ETH/USDT:USDT' AND timeframe = '1h' AND $__timeFilter(timestamp) ORDER BY timestamp",
+          "format": "table",
+          "refId": "B",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "custom": { "lineWidth": 2 }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Monitored Pairs",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 56 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+          "rawSql": "SELECT symbol, is_active, last_updated FROM monitored_pairs ORDER BY symbol",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Data Counts",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 56 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "P312F9DB94E2C061C" },
+          "rawSql": "SELECT 'Funding Rates' as table_name, COUNT(*) as rows FROM funding_rates UNION ALL SELECT 'Open Interest', COUNT(*) FROM open_interest UNION ALL SELECT 'Candles', COUNT(*) FROM candles UNION ALL SELECT 'Liquidations', COUNT(*) FROM liquidations UNION ALL SELECT 'Signals', COUNT(*) FROM signals UNION ALL SELECT 'Trades', COUNT(*) FROM trades",
+          "format": "table",
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["alpha-bot", "trading"],
+  "templating": { "list": [] },
+  "time": { "from": "now-90d", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Alpha Bot - Overview",
+  "uid": "alpha-bot-overview",
+  "version": 2
+}

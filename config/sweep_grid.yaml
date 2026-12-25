@@ -1,0 +1,101 @@
+# ============================================================================
+# Configuración del Sweep — EDITÁ ESTE ARCHIVO, NO EL CÓDIGO
+# ============================================================================
+#
+# Para correr un sweep: cambiá los números acá, guardá, y corré:
+#
+#     .venv/Scripts/python.exe -m tools.periodic.sweep --strict-walk-forward
+#
+# Flags útiles:
+#     --direction long_only|short_only|both|all   (default: all = las 3)
+#     --date-from YYYY-MM-DD --date-to YYYY-MM-DD (split temporal)
+#     --quick                                      (grid chico de humo)
+#
+# Cada lista es un conjunto de valores a probar; el sweep prueba el producto
+# cartesiano DENTRO de cada dirección. El total de combinaciones es el
+# producto de los largos de las listas de esa dirección.
+#
+# REGLA DEL GRID: si el óptimo cae en el borde de una lista (primer o último
+# valor), ampliá la lista en esa dirección — el verdadero óptimo puede estar
+# afuera. NO afinar hacia adentro (zoom) salvo que el óptimo esté en el medio.
+#
+# FORMATO (desde 10/06/2026): un grid POR DIRECCIÓN. long_only ignora
+# percentile_short, short_only ignora percentile_long — así ninguna dimensión
+# irrelevante infla las combinaciones. Cada fila de resultados lleva su
+# columna `direction` en el CSV y en la tabla sweep_results.
+# ============================================================================
+#
+# ------ GUÍA DE RANGOS PARA FUTURAS BARRIDAS (cada 2-3 meses) --------------
+# Recomendaciones de exploración, NO valores activos. La idea es que cada
+# barrida trimestral capte el edge del momento sin explotar el cómputo:
+#
+#   percentile_long:   explorable en [2..20]. Bajo (2-6) = señales muy raras y
+#                      extremas (agresivo por selectividad); alto (15-20) =
+#                      más señales, más ruido. Si el óptimo pide >20, la tesis
+#                      de "extremo" se está diluyendo — sospechar.
+#   percentile_short:  explorable en [75..98]. Recordá la lección del P97:
+#                      demasiado extremo = 0 señales en meses. El split del
+#                      03/06 mostró que este lado NO tuvo punto dulce estable.
+#   lookback_readings: explorable en [1..9] (8h..72h de ventana). Corto = señal
+#                      reactiva pero ruidosa; largo = suave pero lenta. 1 y 9
+#                      casi seguro son malos — sirven de "bordes centinela".
+#   stop_loss_pct:     explorable en [0.75..5]. <0.75 lo dispara el ruido
+#                      horario normal; >5 viola el control de riesgo del bot.
+#   take_profit_pct:   explorable en [2..20]. TP>20 prácticamente nunca se
+#                      toca en cripto major (queda todo en time_exit).
+#   max_hold_hours:    explorable en [8..96] (1 a 12 ciclos de funding).
+#   min_hold_hours:    explorable en [0..16]. OJO: desde el fix del 10/06 el
+#                      SL corre SIEMPRE (también dentro del min_hold), así que
+#                      min_hold=0 es un ángulo legítimo (TP sin espera).
+#
+# Sugerencia operativa: barrida gruesa con 4-6 valores por eje; si el ganador
+# queda en el medio y la vecindad es plana, el óptimo es robusto. Si la
+# vecindad es serrucho (PF salta mucho entre vecinos), es overfit al ruido.
+# ----------------------------------------------------------------------------
+
+# Qué direcciones corre el sweep si no pasás --direction (all = las tres).
+directions: [long_only, short_only, both]
+
+grids:
+  # ---- LONG-ONLY: la estrategia vigente. Grid amplio: del agresivo
+  # (SL 1.0 / TP 14 / min_hold 0) al conservador (SL 3.0 / TP 4 / hold 72h),
+  # con temporalidad de señal de 16h a 48h (lookback 2-6).
+  long_only:
+    percentile_long: [4, 6, 8, 10, 12, 15]
+    lookback_readings: [2, 3, 4, 6]
+    stop_loss_pct: [1.0, 1.5, 2.0, 3.0]
+    take_profit_pct: [4.0, 6.0, 8.0, 10.0, 14.0]
+    max_hold_hours: [24, 48, 72]
+    min_hold_hours: [0, 4, 8]
+
+  # ---- SHORT-ONLY: NUNCA se probó aislado (en los sweeps viejos el SHORT
+  # siempre corrió subsidiado por el LONG). Responde: ¿el SHORT tiene edge
+  # propio? Espejo del long-only sobre la cola derecha.
+  short_only:
+    percentile_short: [80, 85, 88, 90, 92, 95]
+    lookback_readings: [2, 3, 4, 6]
+    stop_loss_pct: [1.0, 1.5, 2.0, 3.0]
+    take_profit_pct: [4.0, 6.0, 8.0, 10.0, 14.0]
+    max_hold_hours: [24, 48, 72]
+    min_hold_hours: [0, 4, 8]
+
+  # ---- BOTH (LONG+SHORT): grid grueso, solo como sanity check de que la
+  # combinación no supera a las partes (el split del 03/06 ya sugirió que no).
+  both:
+    percentile_long: [8, 12]
+    percentile_short: [85, 90]
+    lookback_readings: [3, 4]
+    stop_loss_pct: [1.5, 2.0]
+    take_profit_pct: [8.0, 10.0]
+    max_hold_hours: [24, 48]
+    min_hold_hours: [4, 8]
+
+# ---- Grid rápido (--quick): prueba de humo de que el sweep corre.
+grid_quick:
+  direction: long_only
+  percentile_long: [10, 15]
+  lookback_readings: [3]
+  stop_loss_pct: [1.5]
+  take_profit_pct: [8.0]
+  max_hold_hours: [24]
+  min_hold_hours: [8]

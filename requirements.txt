@@ -1,0 +1,63 @@
+# Dependencias del proyecto con pin exacto (29/05/2026).
+#
+# El pin exacto garantiza reproducibilidad: si reinstalas el entorno hoy o en 6
+# meses, vas a tener exactamente las mismas versiones. Esto previene bugs
+# silenciosos por upgrades automaticos.
+#
+# Para actualizar: revisar `pip list --outdated`, actualizar a mano lo que valga,
+# correr tests, y solo entonces pinear con `pip freeze > requirements.txt`.
+#
+# Para verificar vulnerabilidades: `pip install pip-audit && pip-audit`.
+
+# Trading
+ccxt==4.5.47
+
+# Database
+psycopg[binary]==3.3.3
+psycopg-pool==3.3.0
+SQLAlchemy==2.0.49
+alembic==1.18.4
+
+# Data
+pandas==3.0.2
+numpy==2.4.4
+
+# ML (deshabilitado actualmente, pero mantenemos las deps por si se reactiva)
+lightgbm==4.6.0
+scikit-learn==1.8.0
+
+# Config + utilities
+pyyaml==6.0.3
+python-dotenv==1.2.2
+
+# Async HTTP + WebSocket
+# aiohttp actualizado 10/06/2026: 3.13.5 tenia CVE-2026-34993 y CVE-2026-47265
+# (fix en 3.14.0; detectado con pip-audit). Suite completa OK tras el upgrade.
+# 3.14.1 -> 3.14.5 el 02/11/2026: 11 avisos de pip-audit (fix en 3.14.4).
+aiohttp==3.14.5
+
+# Security (transitive pero conviene pinear para visibilidad)
+# Actualizadas 29/05/2026: cryptography 46.0.7 -> 48.0.0 (CVEs potenciales),
+# certifi/urllib3/requests/idna a sus ultimas versiones estables.
+# cryptography 48.0.0 -> 48.0.1 el 10/06/2026 (patch release).
+# 02/11/2026: cryptography 48.0.1 -> 50.0.2 (salto de major: no hay 48.x con el
+# fix; la usa solo ccxt para firmar) y certifi -> 2026.10.23 (saca una raíz de
+# eMudhra desconfiada). Los tres avisos de cryptography son de verificación
+# X.509 y PKCS7, que el bot no usa.
+# 01/12/2026 (pip-audit): multidict 6.7.1 -> 6.9.1 (la usa aiohttp) y urllib3
+# 2.7.0 -> 2.8.0 (la usa requests, que la usa ccxt). Mismo major, sin cambios de API.
+cryptography==50.0.2
+certifi==2026.10.23
+multidict==6.9.1
+urllib3==2.8.0
+
+# Calidad de código (09/09/2026). No las usa el bot en runtime: las corre el
+# hook de pre-commit y quien quiera revisar a mano.
+ruff==0.16.6
+mypy==2.3.1
+
+pytest-cov==7.0.0
+# 24/12/2026: pytest y pytest-asyncio no estaban declarados (venían instalados en el .venv).
+# En una máquina limpia la suite no arrancaba: los e2e importan pytest_asyncio.
+pytest==9.0.3
+pytest-asyncio==1.3.0

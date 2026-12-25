@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="280" viewBox="0 0 1000 280" role="img" aria-labelledby="title desc">
+  <title id="title">Experiment 02 · Funding + open interest</title>
+  <desc id="desc">The oi2 candidate had 600 trades in sample A and 50 in B. Profit factor increased from 1.44 to 2.30. Periods differ in duration.</desc>
+  <rect width="1000" height="280" rx="18" fill="#101925"/>
+  <g font-family="system-ui, sans-serif" fill="#ecf4fa">
+    <g font-size="17" font-weight="600" letter-spacing="2" fill="#8fd9de">
+      <text x="40" y="44">EXP–02   /   oi2</text><text x="244" y="44">TRADES</text>
+      <text x="956" y="44" text-anchor="end">PROFIT FACTOR</text>
+    </g>
+    <path d="M40 65 H960 M40 215 H960" stroke="#354659"/>
+    <g fill="#1d3045">
+      <rect x="244" y="88" width="480" height="36" rx="5"/>
+      <rect x="244" y="154" width="480" height="36" rx="5"/>
+    </g>
+    <rect x="244" y="88" width="480" height="36" rx="5" fill="#53d7c3"/>
+    <rect x="244" y="154" width="40" height="36" rx="5" fill="#ffba72"/>
+    <g font-size="24" font-weight="600">
+      <text x="40" y="115">A · 2021–23</text><text x="744" y="115">600</text><text x="956" y="115" text-anchor="end">1.44</text>
+      <text x="40" y="181">B · 2024–26</text><text x="304" y="181">50</text><text x="956" y="181" text-anchor="end">2.30</text>
+    </g>
+    <text x="40" y="254" font-size="18" fill="#adbed0">Raw counts · unequal periods · A starts in December 2021</text>
+  </g>
+</svg>

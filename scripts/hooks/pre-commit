@@ -1,0 +1,43 @@
+#!/bin/sh
+# Freno automático antes de cada commit: tests + linter.
+#
+# Por qué existe (09/09/2026): el proyecto tenía 254 tests que corrían "cuando
+# alguien se acordaba". Una suite que no se ejecuta sola no es un freno, es
+# documentación de intenciones — y este proyecto ya se comió 42 días de un
+# collector caído y un `status.py` roto que nadie notó hasta usarlo.
+#
+# Se instala con `scripts/instalar_hooks.bat` (o `git config core.hooksPath
+# scripts/hooks`), y por eso vive versionado acá y no en .git/hooks, que no se
+# versiona y se pierde en cada clon.
+#
+# Para saltearlo en una emergencia: git commit --no-verify
+# (si lo estás usando seguido, el problema no es el hook)
+
+set -e
+
+PY=".venv/Scripts/python.exe"
+[ -x "$PY" ] || PY=".venv/bin/python"
+[ -x "$PY" ] || { echo "pre-commit: no encuentro el venv, salteo"; exit 0; }
+
+echo "pre-commit: corriendo tests..."
+# El código de salida de pytest se guarda ANTES de recortar la salida. Hasta el
+# 21/11/2026 esto era `if ! pytest ... | tail -15`, y en sh el resultado de una
+# tubería es el del ÚLTIMO comando: tail siempre da 0, así que el hook no frenó
+# un solo commit en dos meses y medio. tests/health/test_hook_precommit.py lo ata.
+CODIGO=0
+SALIDA=$("$PY" -m pytest -q --no-header -x 2>&1) || CODIGO=$?
+printf '%s\n' "$SALIDA" | tail -15
+if [ "$CODIGO" -ne 0 ]; then
+    echo ""
+    echo "COMMIT ABORTADO: hay tests que fallan."
+    echo "Arreglalos, o usá 'git commit --no-verify' si sabés lo que estás haciendo."
+    exit 1
+fi
+
+# El linter avisa pero NO bloquea: el proyecto tiene 13.700 líneas escritas antes
+# de que existiera esta regla, y frenar cada commit por estilo preexistente sería
+# entrenar a usar --no-verify, que es peor que no tener hook.
+echo "pre-commit: linter (informativo)..."
+"$PY" -m ruff check src/ tools/ --quiet 2>&1 | tail -5 || true
+
+echo "pre-commit: OK"

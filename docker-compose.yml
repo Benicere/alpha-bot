@@ -1,0 +1,112 @@
+services:
+  # Una instancia de Grafana por estrategia, como "cajas" intercambiables:
+  #   - grafana-llm    (localhost:3010) → la estrategia VIVA (trader DeepSeek)
+  #   - grafana-trend  (localhost:3013) → trend following, archivado 02/11/2026
+  #   - grafana-carry  (localhost:3012) → carry delta-neutral, archivado 07/08/2026
+  #   - grafana-legacy (localhost:3011) → la estrategia de futuros, archivada
+  # El 3010 es SIEMPRE el tablero de lo que esta corriendo: es el puerto que la
+  # documentacion operativa viene llamando 'Grafana' desde el principio.
+  # Cada una provisiona SOLO sus dashboards (grafana/llm|trend|carry|legacy) y
+  # tiene su propio volumen, así no se pisan. Cada experimento queda en su caja
+  # con sus datos (las cajas archivadas leen las tablas *_NNd), y se abre el que
+  # se quiera mirar.
+  # Todos los puertos se publican SOLO en 127.0.0.1 (desde el 21/11/2026): se ven desde
+  # esta PC y no desde la red de la casa. Antes escuchaban en 0.0.0.0.
+  # Las cuatro cajas de Grafana tienen la version FIJA (12.4.2: la que corrian las que
+  # decian 'latest' el 21/11/2026, misma imagen). El tablero del 3010 usa pestañas: el
+  # formato nuevo de Grafana (v2beta1, "dynamic dashboards"), por eso esa caja tiene
+  # ademas la opcion escrita: con 'latest', una actualizacion podria cambiar ese
+  # formato sin aviso.
+  # En 12.4.2 la opcion ya viene prendida; se deja escrita para que la dependencia se
+  # vea. Para subir de version: probarla antes en un Grafana descartable con el mismo
+  # tablero (ver grafana/llm/README.md).
+  # El plugin Infinity (version fija, igual que Grafana) es el que lee Yahoo Finance
+  # para el tablero "Precios" (grafana/llm/dashboards/precios.json). Se instala en
+  # segundo plano y queda en el volumen. NO usar PREINSTALL_SYNC: probado el 21/11/2026,
+  # con el volumen vacio y sin internet Grafana no arranca y se pierde todo el 3010.
+  grafana-llm:
+    image: grafana/grafana-oss:12.4.2
+    container_name: alpha_bot_grafana_llm
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3010:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD required in .env}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GRAFANA_PG_PASSWORD=${GRAFANA_PG_PASSWORD:?GRAFANA_PG_PASSWORD required in .env}
+      - GF_FEATURE_TOGGLES_ENABLE=dashboardNewLayouts
+      - GF_PLUGINS_PREINSTALL=yesoreyeram-infinity-datasource@4.1.6
+    volumes:
+      - grafana_llm_data:/var/lib/grafana
+      - ./grafana/llm:/etc/grafana/provisioning
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana-trend:
+    image: grafana/grafana-oss:12.4.2
+    container_name: alpha_bot_grafana_trend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3013:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD required in .env}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GRAFANA_PG_PASSWORD=${GRAFANA_PG_PASSWORD:?GRAFANA_PG_PASSWORD required in .env}
+    volumes:
+      - grafana_trend_data:/var/lib/grafana
+      - ./grafana/trend:/etc/grafana/provisioning
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana-carry:
+    image: grafana/grafana-oss:12.4.2
+    container_name: alpha_bot_grafana_carry
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3012:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD required in .env}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GRAFANA_PG_PASSWORD=${GRAFANA_PG_PASSWORD:?GRAFANA_PG_PASSWORD required in .env}
+    volumes:
+      - grafana_carry_data:/var/lib/grafana
+      - ./grafana/carry:/etc/grafana/provisioning
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana-legacy:
+    image: grafana/grafana-oss:12.4.2
+    container_name: alpha_bot_grafana_legacy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3011:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD required in .env}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GRAFANA_PG_PASSWORD=${GRAFANA_PG_PASSWORD:?GRAFANA_PG_PASSWORD required in .env}
+    volumes:
+      - grafana_legacy_data:/var/lib/grafana
+      - ./grafana/legacy:/etc/grafana/provisioning
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: alpha_bot_pgadmin
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5050:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL:?PGADMIN_EMAIL required in .env}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD:?PGADMIN_PASSWORD required in .env}
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  grafana_llm_data:
+  grafana_trend_data:
+  grafana_carry_data:
+  grafana_legacy_data:
+  pgadmin_data:

@@ -1,0 +1,24 @@
+# Parámetros de la estrategia que opera el bot.
+# Normalmente lo escribe `tools/periodic/sweep.py` al terminar, pero esta corrida
+# se EDITÓ A MANO el 04/06/2026 tras elegir la config en el análisis de sweeps.
+#
+# Config elegida: P12 lb4 SL1.5 TP10 H48 LONG-ONLY (sweep long-only del 04/06/2026).
+#   - long_only: el lado SHORT no aportaba edge estable. Sacarlo subió el PF de
+#     ~1.33 (LONG+SHORT) a ~1.75 y bajó el drawdown a la mitad.
+#   - P12 elegida por ESTABILIDAD (PF_std 0.93, el más bajo) y porque su PF SUBE
+#     en el período reciente (1.61 agregado -> 1.75 en 2023-2026), no por el delta
+#     de PF puntual (que cae dentro del ruido vs P10/P15).
+#   - lb4 (32h) y TP10 ganaron en el sweep; antes estaban en lb3 y TP8.
+#   PF reciente 1.75 | PF_std 0.93 | MaxDD backtest 10.2% | stress tests OK.
+# Es una HIPÓTESIS a validar en paper trading forward, no una verdad sellada.
+# Historial: sweep 28/05 (P15/P75 PF=1.48 LONG+SHORT) y 15/04 (P15/P97, look-ahead bias).
+
+funding_rate:
+  long_only: true           # Solo señales LONG (el SHORT no tiene edge estable)
+  lookback_readings: 4      # 4 readings de 8h = 32h de cumulative funding
+  percentile_long: 12       # Cumulative funding por debajo de P12 -> LONG
+  percentile_short: 75      # Ignorado mientras long_only sea true
+  min_hold_hours: 8         # No cierra antes de 8h (evita ruido intra-día)
+  max_hold_hours: 48        # Tiempo máximo en posición
+  stop_loss_pct: 1.5        # Cortar pérdidas rápido
+  take_profit_pct: 10.0     # Dejar correr ganancias

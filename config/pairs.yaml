@@ -1,0 +1,103 @@
+# Fuente única de verdad sobre pares.
+# Ningún otro archivo del repo debe duplicar estas listas.
+# Modificá acá; todo el código las consume vía src/pairs.py.
+
+# Pares que el bot opera HOY en producción.
+# Validados con sweep (15/04/2026) y pair ranking bull+bear.
+# Qué pares recolecta el collector en el VPS.
+#
+# Reducida de 8 a 2 el 07/08/2026. La estrategia que corre (trend following)
+# opera SOLO BTC y ETH; los otros 6 venían de la estrategia de funding, que está
+# muerta. El VPS tiene 961 MB sin swap y venía siendo matado por el OOM killer
+# ~1 vez cada 2 días: recolectar datos que nadie usa era pagar memoria y red a
+# cambio de nada.
+#
+# REVERSIBLE: los 36 pares del universo `approved` de abajo siguen ahí y su
+# historia completa está en la DB local. Si algún día hace falta volver a
+# recolectarlos, se agregan acá y se corre `tools/ops/backfill_extended.py`
+# para tapar el hueco.
+whitelist:
+  - "BTC/USDT:USDT"
+  - "ETH/USDT:USDT"
+
+# Universo de candidatos para sweep y discovery.
+# Cumplen los filtros de calidad: 3+ años de historia en Binance, $20M+ volumen 24h,
+# no manipulados, no tokenizados de no-crypto.
+#
+# RE-DERIVADO POR MÉRITO el 10/06/2026 (campaña post-auditoría): se corrieron los
+# filtros reales contra Binance (top 150 por volumen escaneados + chequeo de
+# historia vía API). Resultado: los 19 anteriores se mantienen salvo ENJ (volumen
+# 24h colapsó a $3.7M, muy por debajo del piso de $20M) y entran 18 que hoy
+# cumplen los prerrequisitos. El universo NO es fijo: se re-deriva con el mismo
+# procedimiento en cada re-validación trimestral. Orden: volumen 24h descendente
+# al momento del escaneo.
+approved:
+  - "BTC/USDT:USDT"
+  - "ETH/USDT:USDT"
+  - "SOL/USDT:USDT"
+  - "ZEC/USDT:USDT"
+  - "XRP/USDT:USDT"
+  - "STG/USDT:USDT"
+  - "DOGE/USDT:USDT"
+  - "NEAR/USDT:USDT"
+  - "BNB/USDT:USDT"
+  - "ADA/USDT:USDT"
+  - "1000PEPE/USDT:USDT"
+  - "SUI/USDT:USDT"
+  - "FIL/USDT:USDT"
+  - "XLM/USDT:USDT"
+  - "BCH/USDT:USDT"
+  - "AVAX/USDT:USDT"
+  - "LINK/USDT:USDT"
+  - "DOT/USDT:USDT"
+  - "LTC/USDT:USDT"
+  - "INJ/USDT:USDT"
+  - "CHZ/USDT:USDT"
+  - "UNI/USDT:USDT"
+  - "AAVE/USDT:USDT"
+  - "ARB/USDT:USDT"
+  - "XMR/USDT:USDT"
+  - "TRX/USDT:USDT"
+  - "FET/USDT:USDT"
+  - "OP/USDT:USDT"
+  - "ID/USDT:USDT"
+  - "CRV/USDT:USDT"
+  - "DASH/USDT:USDT"
+  - "APT/USDT:USDT"
+  - "1000SHIB/USDT:USDT"
+  - "ATOM/USDT:USDT"
+  - "ICP/USDT:USDT"
+  - "HBAR/USDT:USDT"
+
+# Pares confirmados como manipulados o estructuralmente rotos.
+# Nunca vuelven, ni si el precio se recupera. Cada uno tiene su caso documentado en CLAUDE.md.
+permanent_blacklist:
+  - "ARIA"   # Colapso -80% en un día (14/04/2026)
+  - "SIREN"  # ZachXBT confirmó pump-and-dump (88.5% del supply en un cluster)
+  - "RIVER"  # Whale controla 30-40% del supply, wash trading confirmado
+
+# Bases que NO son cripto: forex, commodities y stocks tokenizados.
+# Excluidos por tipo de activo, no por comportamiento.
+non_crypto_bases:
+  - "XAU"     # Gold
+  - "XAG"     # Silver
+  - "CL"      # Crude oil (WTI)
+  - "BZ"      # Brent crude
+  - "NATGAS"  # Natural gas
+  - "EUR"
+  - "GBP"
+  - "JPY"
+  - "CRCL"    # Circle (NYSE tokenizado)
+  - "TSLA"
+  - "AAPL"
+  - "MSFT"
+  - "AMZN"
+  - "GOOGL"
+  - "META"
+  - "NVDA"
+  - "COIN"    # Coinbase stock tokenizado
+  - "PAXG"    # PAX Gold
+
+# Mínimo de años de historia de funding rate en Binance.
+# Usado por el discovery para filtrar candidatos sin track record suficiente.
+min_history_years: 3

@@ -1,0 +1,535 @@
+{
+  "title": "Alpha Bot - Trend Following (ARCHIVADO: 07/08 al 02/11/2026)",
+  "uid": "trend-main",
+  "tags": [
+    "alpha-bot",
+    "trend"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "schemaVersion": 39,
+  "refresh": "",
+  "time": {
+    "from": "2026-08-05T00:00:00.000Z",
+    "to": "2026-11-04T00:00:00.000Z"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Capital",
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 900
+              },
+              {
+                "color": "green",
+                "value": 1000
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT timestamp AS time, equity FROM trend_snapshots_87d WHERE is_paper = true ORDER BY timestamp",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Ganancia / pérdida",
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 5,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(equity - 1000, 2) AS \"USD\", ROUND((equity/1000 - 1) * 100, 2) AS \"%\" FROM trend_snapshots_87d WHERE is_paper = true ORDER BY timestamp DESC LIMIT 1",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "¿Dónde está la plata?",
+      "gridPos": {
+        "h": 4,
+        "w": 7,
+        "x": 10,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "EN EFECTIVO.*",
+                "result": {
+                  "color": "blue",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "COMPRADO.*",
+                "result": {
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "SIN DATOS.*",
+                "result": {
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "estado",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE((SELECT CASE WHEN invested_usd > 1 THEN 'COMPRADO: ' || COALESCE(REPLACE(REPLACE(signals, '/USDT:USDT', ''), ',', ' + '), '?') || ' (' || ROUND(exposure_pct) || '% del capital)' ELSE 'EN EFECTIVO (esperando tendencia)' END FROM trend_snapshots_87d WHERE is_paper = true ORDER BY timestamp DESC LIMIT 1), 'SIN DATOS - el bot no arrancó') AS estado",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Estado",
+      "gridPos": {
+        "h": 4,
+        "w": 7,
+        "x": 17,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "ARCHIVADO.*",
+                "result": {
+                  "color": "blue",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "estado",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT 'ARCHIVADO - corrió 87 días en paper, del 07/08 al 02/11/2026' AS estado",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Capital en el tiempo (y cuánto está invertido)",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Invertido"
+            },
+            "properties": [
+              {
+                "id": "custom.fillOpacity",
+                "value": 25
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "super-light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Capital inicial"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    8,
+                    8
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT timestamp AS time, equity AS \"Capital\", invested_usd AS \"Invertido\", 1000 AS \"Capital inicial\" FROM trend_snapshots_87d WHERE is_paper = true AND $__timeFilter(timestamp) ORDER BY timestamp",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Movimientos (cada compra y venta)",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Qué"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "COMPRA": {
+                        "color": "green",
+                        "index": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "value",
+                    "options": {
+                      "VENTA": {
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT timestamp AS \"Cuándo\", CASE WHEN side = 'BUY' THEN 'COMPRA' ELSE 'VENTA' END AS \"Qué\", SPLIT_PART(symbol, '/', 1) AS \"Activo\", ROUND(usd_amount, 2) AS \"USD\", ROUND(price, 2) AS \"Precio\", ROUND(fee_usd, 2) AS \"Comisión\" FROM trend_trades_87d WHERE is_paper = true ORDER BY timestamp DESC LIMIT 100",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Historial: qué decidió el bot cada día y por qué",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT timestamp AS \"Cuándo\", REPLACE(REPLACE(signals, '/USDT:USDT', ''), ',', '  ') AS \"Señales\", ROUND(vol_scale * 100) || '%' AS \"Exposición objetivo\", ROUND(realized_vol * 100) || '%' AS \"Volatilidad medida\", ROUND(equity, 2) AS \"Capital\", n_orders AS \"Órdenes\", reason AS \"Decisión\" FROM trend_signals_87d WHERE is_paper = true ORDER BY timestamp DESC LIMIT 200",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 900,
+      "type": "table",
+      "title": "Cómo terminó",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "P312F9DB94E2C061C"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "orden"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 60
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH s AS (SELECT MIN(timestamp) AS t0, MAX(timestamp) AS t1, MAX(drawdown_pct) AS dd FROM trend_snapshots_87d WHERE is_paper), f AS (SELECT equity FROM trend_snapshots_87d WHERE is_paper ORDER BY timestamp DESC LIMIT 1), o AS (SELECT COUNT(*) AS n, SUM(fee_usd) AS fees FROM trend_trades_87d WHERE is_paper), d AS (SELECT COUNT(*) AS n FROM trend_signals_87d WHERE is_paper), px AS (SELECT x.symbol, (SELECT close FROM candles c WHERE c.symbol = x.symbol AND c.timeframe = '1h' AND c.timestamp <= (SELECT t0 FROM s) ORDER BY c.timestamp DESC LIMIT 1) AS p0, (SELECT close FROM candles c WHERE c.symbol = x.symbol AND c.timeframe = '1h' AND c.timestamp <= (SELECT t1 FROM s) ORDER BY c.timestamp DESC LIMIT 1) AS p1 FROM (VALUES ('BTC/USDT:USDT'), ('ETH/USDT:USDT')) x(symbol)) SELECT 1 AS orden, 'Duración' AS \"Qué\", ROUND(EXTRACT(EPOCH FROM ((SELECT t1 FROM s) - (SELECT t0 FROM s))) / 86400) || ' días' AS \"Valor\" UNION ALL SELECT 2, 'Capital final', '$' || ROUND((SELECT equity FROM f), 2) UNION ALL SELECT 3, 'Resultado', ROUND(((SELECT equity FROM f) / 1000 - 1) * 100, 2) || '%' UNION ALL SELECT 4, 'Peor caída desde el pico', ROUND((SELECT dd FROM s), 1) || '%' UNION ALL SELECT 5, 'Decisiones registradas', (SELECT n FROM d)::text UNION ALL SELECT 6, 'Órdenes / comisiones', (SELECT n FROM o) || ' / $' || ROUND((SELECT fees FROM o), 2) UNION ALL SELECT 7, 'BTC en el mismo período', ROUND((((SELECT p1 / p0 FROM px WHERE symbol = 'BTC/USDT:USDT') - 1) * 100)::numeric, 1) || '%' UNION ALL SELECT 8, 'ETH en el mismo período', ROUND((((SELECT p1 / p0 FROM px WHERE symbol = 'ETH/USDT:USDT') - 1) * 100)::numeric, 1) || '%' UNION ALL SELECT 9, 'Comprar y esperar 50/50', ROUND((((SELECT AVG(p1 / p0) FROM px) - 1) * 100)::numeric, 1) || '%' ORDER BY orden",
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "P312F9DB94E2C061C"
+          }
+        }
+      ],
+      "description": "Una sola señal en todo el período (se encendió el 21/08 y siguió encendida). Con eso no se puede concluir nada del rendimiento: el paper validó la plomería, no la estrategia."
+    }
+  ]
+}
